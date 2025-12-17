@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            height: 80vh;
+            position: relative;
+        }
+
+        .message {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .message-content {
+            background-color: #f9d6d6;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message-content .deleted-info {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            transform: translateY(-50%);
+            background-color: #ffcccb;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 12px;
+            max-width: 200px;
+        }
+
+        .message-content.deleted:hover .deleted-info {
+            display: block;
+        }
+
+        .message-content span {
+            font-size: 14px;
+        }
+
+        .input-container {
+            display: flex;
+            margin-top: 10px;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .input-container button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .input-container button:hover {
+            background-color: #45a049;
+        }
+
+        .magnifying-glass {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Magnifying_glass_icon.svg/1200px-Magnifying_glass_icon.svg.png') no-repeat center center;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            background-size: contain;
+            z-index: 10;
+        }
+
+        .magnifying-glass.active {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .message-content.deleted:hover {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- These are the 6 initial deleted messages -->
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="forgive me">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="I have another one">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="I didn't want to betray you">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="We will not be together anymore">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="😥😥">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="message message-left">
+            <div class="message-content deleted" data-message="excuse me">
+                <span>The user deleted this message</span>
+                <div class="deleted-info">This message was deleted by the user</div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="messageInput" placeholder="Type a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <div class="magnifying-glass" id="magnifyingGlass"></div>
+
+    <script>
+        // Handle the magnifying glass hover effect to show deleted messages
+        const magnifyingGlass = document.getElementById('magnifyingGlass');
+        let magnifyingGlassActive = false;
+
+        magnifyingGlass.addEventListener('click', () => {
+            magnifyingGlassActive = !magnifyingGlassActive;
+            if (magnifyingGlassActive) {
+                magnifyingGlass.classList.add('active');
+            } else {
+                magnifyingGlass.classList.remove('active');
+            }
+        });
+
+        magnifyingGlass.addEventListener('mousemove', function(e) {
+            if (!magnifyingGlassActive) return;
+
+            const x = e.pageX;
+            const y = e.pageY;
+
+            const deletedMessages = document.querySelectorAll('.message-content.deleted');
+
+            deletedMessages.forEach(message => {
+                const rect = message.getBoundingClientRect();
+                if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                    const messageText = message.getAttribute('data-message');
+                    const deletedInfo = message.querySelector('.deleted-info');
+                    deletedInfo.textContent = `This message was deleted by the user: "${messageText}"`;
+                } else {
+                    const deletedInfo = message.querySelector('.deleted-info');
+                    deletedInfo.textContent = 'This message was deleted by the user';
+                }
+            });
+        });
+
+        function sendMessage() {
+            const inputField = document.getElementById('messageInput');
+            const messageText = inputField.value.trim();
+
+            if (messageText) {
+                const messageContainer = document.createElement('div');
+                messageContainer.classList.add('message', 'message-right');
+
+                const messageContent = document.createElement('div');
+                messageContent.classList.add('message-content');
+                messageContent.textContent = messageText;
+
+                messageContainer.appendChild(messageContent);
+                document.querySelector('.container').appendChild(messageContainer);
+
+                inputField.value = ''; // Clear input field
+                inputField.focus();
+            }
+        }
+    </script>
+</body>
+</html>
